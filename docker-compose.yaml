@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: shiy_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: shiy_admin
+      POSTGRES_PASSWORD: shiy_password123
+      POSTGRES_DB: shiy_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - shiy_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shiy_admin -d shiy_db"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - shiy_network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shiy_app
+    restart: always
+    environment:
+      DATABASE_URL: postgresql+asyncpg://shiy_admin:shiy_password123@db:5432/shiy_db
+      # Add your LLM configuration here
+      # OPENAI_API_KEY: ${OPENAI_API_KEY}
+      # OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+      # OPENAI_MODEL: ${OPENAI_MODEL}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - shiy_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: shiy_frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - app
+    networks:
+      - shiy_network
+
+networks:
+  shiy_network:
+    driver: bridge
+
+volumes:
+  shiy_postgres_data:

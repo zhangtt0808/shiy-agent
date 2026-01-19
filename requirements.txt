@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy[asyncio]
+aiosqlite
+pydantic-settings
+python-dotenv
+anthropic
+mem0ai
+asyncpg
+openai
+pgvector
+numpy
+
+
